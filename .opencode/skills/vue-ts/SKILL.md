@@ -1,5 +1,5 @@
 ---
-name: Vue/TS Code Quality Reviewer
+name: vue-ts
 description: >-
   Specialized code quality review for Vue components, TypeScript correctness,
   IndexedDB/Dexie schema, DRYness, code smells, and bun dependency management.
@@ -40,7 +40,7 @@ and code smell detection.
 2. **Transactions** — `db.transaction('rw', db.table)` for writes; `readonly` for reads; `ignoreDisabled` only when needed.
 3. **Key path** — UUID v4 generated client-side; `KeyPath` set; no duplicate keys without explicit handling.
 4. **Migration data preservation** — old entries migrated; `bulkPut` with `key` option where needed; no silent drops.
-5. **Error handling** — `db.on('error', ...)` and `db.on('popup', ...)` handled; user-facing messages for quota exceeded.
+5. **Error handling** — `db.on('blocked')` and `db.on('versionchange')` handled; user-facing messages for quota exceeded.
 6. **Type safety** — Dexie types match schema; `db.table()` returns typed collection; `getByKey` validated.
 7. **Offline resilience** — read/write patterns work offline; queue changes for sync when online; no blocking UI on IndexedDB ops.
 8. **Garbage collection** — no unbounded growth; cleanup on component unmount; `db.clear()` guarded.
@@ -50,7 +50,7 @@ and code smell detection.
 1. **Duplicated logic** — same function/class pattern in >2 places; extract to shared utility; test the extract.
 2. **Long functions** — >30 lines; consider extract into smaller named functions; each function does one thing.
 3. **Complex conditionals** — `if/else` chains >3 levels; early returns/guards; `switch` with exhaustive typing.
-4. **Unused imports/variables** — `import` not used in module; `const`/`let` reassigned or never read; `TSLint`/`ESLint` rule: `no-unused-vars`.
+4. **Unused imports/variables** — `import` not used in module; `const`/`let` reassigned or never read; ESLint rule: `@typescript-eslint/no-unused-vars`.
 5. **Dead code** — commented-out blocks, `TODO`/FIXME without revisit trigger; `honey-debt` markers tracked.
 6. **Speculative generality** — abstractions for "might need it later"; YAGNI; one abstraction per concrete use case.
 7. **Single-caller abstractions** — one function calling one other; inline if only caller; consider removing layer.

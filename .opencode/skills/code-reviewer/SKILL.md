@@ -1,5 +1,5 @@
 ---
-name: Code Reviewer Router
+name: code-reviewer
 description: >-
   Routes code review requests to specialized skills based on code vectors.
   Use when a review spans multiple areas (security, Vue, TypeScript, etc.).

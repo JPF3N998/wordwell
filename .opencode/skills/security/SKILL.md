@@ -1,5 +1,5 @@
 ---
-name: Security Reviewer
+name: security
 description: >-
   Security review skill for web apps: OWASP Top 10, XSS/CSP/secure headers,
   auth/secrets handling, IndexedDB exposure, service worker security, bun
@@ -19,7 +19,7 @@ Checklist for security-relevant code changes in Vue/TS IndexedDB-first web apps.
 5. **Identification & Authentication Failures (A07)** — session/token handling in memory vs storage, logout clearing IndexedDB/cache, password handling, MFA presence.
 6. **Software & Data Integrity Failures (A08)** — unverified third-party scripts, CDN imports without SRI, unchecked dependency updates (bun lockfile), deserialization of untrusted data.
 7. **Server-Side Request Forgery (A10)** — if app proxies requests, validate target URLs; avoid user-controlled fetch destinations.
-8. **Broken Function Level Authorization** — admin endpoints exposed to clients, client-side role checks only.
+8. **Broken Function Level Authorization** (API-specific, not OWASP 2021 core) — admin endpoints exposed to clients, client-side role checks only.
 9. **Security Logging & Monitoring Failures** — no security-event logging (failed auth, tampering attempts).
 10. **Insecure Design** — missing threat model for data flow, no input validation at trust boundaries.
 
@@ -47,6 +47,6 @@ N. path:line — <issue>: <why it matters>; <suggested fix> (−N lines)
 Group by severity: Critical/High/Medium/Low. End with `Total: N findings across M files.`
 
 Never flag:
-- Input validation, error handling, auth, secrets handling at trust boundaries (these are required).
+- The **presence** of input validation, error handling, auth, secrets handling at trust boundaries — these are required, not over-engineering.
 - Accessibility basics and visual polish (layout depth, hero composition, motion).
 - User-facing polish not related to code quality/maintainability.
