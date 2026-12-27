@@ -1,0 +1,79 @@
+name: Feature or work request
+description: Propose a focused feature, improvement, maintenance, or documentation change
+title: "[Request]: "
+labels: ["triage/needed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a change. New issues are triaged by a human before any implementation starts. Do not implement from this issue until it is in the Project's **Ready** status and labeled `agent-ready`.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What user problem does this solve, and why does it belong in Wordwell?
+      placeholder: As a user, I want ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Keep it focused on the smallest change that solves the problem. Note any alternatives considered.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable criteria that define done. Use checkboxes or Given/When/Then.
+      value: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What should this issue explicitly not do?
+    validations:
+      required: false
+
+  - type: textarea
+    id: testing
+    attributes:
+      label: Testing considerations
+      description: Relevant tests, especially IndexedDB/Dexie upgrades, import/export validation, search, or offline/service-worker behavior.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - core
+        - data
+        - ui
+        - pwa
+        - tooling
+        - docs
+        - unsure
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I understand this issue needs human triage before implementation.
+          required: true

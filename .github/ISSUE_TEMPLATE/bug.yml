@@ -1,0 +1,82 @@
+name: Bug report
+description: Report something in Wordwell that is broken or incorrect
+title: "[Bug]: "
+labels: ["type/bug", "triage/needed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. New issues are triaged by a human before any implementation starts. Do not implement from this issue until it is in the Project's **Ready** status and labeled `agent-ready`.
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Describe the observed behavior, including any error messages.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Describe the correct behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest reliable sequence, including example words/import files if relevant.
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and version, OS/device, installed PWA vs. dev server, and app version/commit if known.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What must be true for this to be fixed? Include a regression test expectation where practical.
+      value: |
+        - [ ] The reported behavior no longer occurs.
+        - [ ] A regression test covers this case (or explain why that is not practical).
+      render: markdown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - core
+        - data
+        - ui
+        - pwa
+        - tooling
+        - docs
+        - unsure
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I have removed any personal vocabulary data from examples and attachments.
+          required: true
