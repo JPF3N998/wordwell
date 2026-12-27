@@ -3,3 +3,7 @@ bun = "1.5"
 
 [tasks]
 dev = "bun dev"
+install = "bun install"
+build = "bun run build"
+preview = "bun run preview"
+generate-pwa-assets = "bun run generate-pwa-assets"
