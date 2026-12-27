@@ -2,6 +2,20 @@
 
 Wordwell is a local-first, offline vocabulary dictionary PWA. Read `README.md` for product principles and roadmap, and `docs/software-factory.md` for the full workflow.
 
+## Tooling
+
+Use mise tasks for project commands instead of native CLI invocations. Bun is managed by mise (pinned in `mise.toml`) and may not be on `PATH` directly.
+
+- Install dependencies: `mise run install`
+- Start the dev server: `mise run dev`
+- Typecheck + production build: `mise run build`
+- Preview the production build: `mise run preview`
+- Regenerate PWA icons: `mise run generate-pwa-assets`
+
+For commands without a task, prepend `mise exec --` to run them with the pinned toolchain, e.g. `mise exec -- bun dev` or `mise exec -- bunx vue-tsc -b`.
+
+In a fresh checkout or worktree, mise may refuse to run until the config is trusted: run `mise trust` once.
+
 ## Before working
 
 - Only implement issues that are explicitly triaged: in the GitHub Project's **Ready** status and labeled `agent-ready`. If an issue is ambiguous or under-specified, stop and ask instead of guessing.
