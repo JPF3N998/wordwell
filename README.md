@@ -49,3 +49,33 @@ bun run generate-pwa-assets
 
 Re-run after changing the source icon and commit the regenerated files in
 `public/`.
+
+## OpenCode GitHub Agent PR Reviews
+
+This project configures automatic PR reviews via the OpenCode GitHub App.
+
+### Workflow
+
+A GitHub Actions workflow at `.github/workflows/opencode-review.yml` runs on `pull_request` events (`opened`, `synchronize`, `reopened`, `ready_for_review`). It uses the OpenCode GitHub App (installed via OIDC token exchange) to post reviews as `opencode-agent[bot]`, ensuring all agent activity is attributed to the app identity rather than a personal GitHub account.
+
+### Setup Steps
+
+1. **Install the OpenCode GitHub App**: Visit https://github.com/apps/opencode-agent and install the app on this repository (org-level install preferred for future repo coverage).
+
+2. **Add the workflow file**: The workflow file `.github/workflows/opencode-review.yml` is already included in this repository.
+
+3. **Configure the API key secret**: Add a repository secret named `OPENROUTER_API_KEY` under **Settings → Secrets and variables → Actions**. This should contain your OpenRouter API key (starts with `sk-or-v1-...`). **No personal GitHub token or PAT should be added to secrets.**
+
+4. **Optional: Pin action version**: For supply-chain safety, you can pin `anomalyco/opencode/github` to a specific commit SHA instead of `@latest`.
+
+### Permissions
+
+The workflow declares the minimum required permissions:
+- `contents: read` — for checking out code
+- `pull-requests: read` — for reading PR state
+- `issues: write` — for posting review comments
+- `id-token: write` — required for the GitHub App OIDC-to-installation-token exchange
+
+### Identity
+
+All review activity is posted under the GitHub App identity `opencode-agent[bot]`. If the app-token exchange is unavailable, reviews post as `github-actions[bot]` — still not a personal account, but without the `opencode-agent` identity.
