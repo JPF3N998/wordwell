@@ -12,13 +12,11 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: [
-        'favicon.ico',
-        'favicon.svg',
-        'apple-touch-icon-180x180.png',
-        'maskable-icon-512x512.png',
-      ],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+      },
       manifest: {
+        id: '/',
         name: 'Wordwell',
         short_name: 'Wordwell',
         description: 'Local-first, offline vocabulary dictionary',
