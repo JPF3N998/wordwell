@@ -14,12 +14,12 @@ jobs:
       contents: read
       pull-requests: read
       issues: write
-      id-token: write
-      workflows: write   # needed so the GitHub App can update the workflow file
+      id-token: write   # required for the GitHub App token exchange
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - run: git config --local --unset-all http.https://github.com/.extraheader || true
       - uses: anomalyco/opencode/github@77fc88c8ade8e5a620ebbe1197f3a572d29ae91a  # github-v1.2.19 fixes "github run" support
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
