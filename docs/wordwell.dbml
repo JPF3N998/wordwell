@@ -28,7 +28,8 @@ Table entries {
 }
 
 Table mandarin_details {
-  entry_id uuid [pk, note: 'One-to-one extension of entries.id']
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  entry_id uuid [not null, unique, note: 'One-to-one extension referencing entries.id']
   pinyin varchar(256) [not null, note: 'Tone-marked pinyin; toneless search value is derived by the app']
   writing text [null, note: 'Optional external URL or inline SVG/string for stroke writing']
 
