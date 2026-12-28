@@ -22,6 +22,7 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           VERSION: "1.19.6"   # pins OpenCode CLI version to 1.19.6
+          GITHUB_TOKEN: ${{ github.token }}
         with:
           model: openrouter/openrouter/free
           use_github_token: "true"
