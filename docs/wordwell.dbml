@@ -8,11 +8,17 @@ Project wordwell {
   '''
 }
 
+Table languages {
+  tag varchar(35) [pk, note: 'Canonical BCP 47 tag (RFC 5646): lowercase language, optional Titlecase script, UPPERCASE region; e.g. en-US, es-ES, ja-JP, zh-Hans']
+  name varchar(100) [not null, note: 'English display name, e.g. English (United States)']
+  native_name varchar(100) [not null, note: 'Native display name, e.g. Español (España)']
+}
+
 Table entries {
   id uuid [pk, note: 'UUIDv7 generated client-side for lexicographic sorting']
   word varchar(256) [not null, note: 'For Mandarin entries, stores the hanzi']
   meaning text [not null, note: 'Primary definition/meaning; text avoids a 256-character limit']
-  language varchar(35) [not null, default: 'en-US', note: 'BCP 47 language tag, e.g. en-US or zh-Hans']
+  language varchar(35) [not null, default: 'en-US', note: 'BCP 47 language tag referencing languages.tag']
   created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
   updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
 
@@ -45,4 +51,5 @@ Table change_log {
   }
 }
 
+Ref: entries.language > languages.tag [delete: restrict, update: cascade]
 Ref: entries.id - mandarin_details.entry_id [delete: cascade]
