@@ -1,0 +1,48 @@
+Project wordwell {
+  database_type: 'IndexedDB'
+  Note: '''
+    Portable source-of-truth schema for the Wordwell MVP.
+    IDs are app-generated UUIDv7 values for lexicographic sorting; timestamps are UTC.
+    IndexedDB does not enforce foreign keys, defaults, or nullability: app code must
+    enforce cascade deletes, append-only change_log writes, and timestamp behavior.
+  '''
+}
+
+Table entries {
+  id uuid [pk, note: 'UUIDv7 generated client-side for lexicographic sorting']
+  word varchar(256) [not null, note: 'For Mandarin entries, stores the hanzi']
+  meaning text [not null, note: 'Primary definition/meaning; text avoids a 256-character limit']
+  language varchar(35) [not null, default: 'en-US', note: 'BCP 47 language tag, e.g. en-US or zh-Hans']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+
+  indexes {
+    (language, word)
+  }
+}
+
+Table mandarin_details {
+  entry_id uuid [pk, note: 'One-to-one extension of entries.id']
+  pinyin varchar(256) [not null, note: 'Tone-marked pinyin; toneless search value is derived by the app']
+  writing text [null, note: 'Optional external URL or inline SVG/string for stroke writing']
+
+  indexes {
+    pinyin
+  }
+}
+
+Table change_log {
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  entity_type varchar(32) [not null, note: 'entry or mandarin_details']
+  entity_id uuid [not null, note: 'UUID of the affected entity']
+  operation varchar(16) [not null, note: 'create, update, or delete']
+  changed_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  payload jsonb [null, note: 'Optional full snapshot or diff for future sync/export']
+
+  indexes {
+    (entity_type, entity_id)
+    changed_at
+  }
+}
+
+Ref: entries.id - mandarin_details.entry_id [delete: cascade]
