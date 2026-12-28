@@ -8,6 +8,8 @@ Project wordwell {
     for soft deletes (null means active), while append-only change_log carries changed_at.
     Join tables use unique composite indexes; re-adding a soft-deleted membership restores
     the existing row by clearing deleted_at instead of inserting a duplicate.
+    Indexes support exact/prefix lookup and sorting; arbitrary substring search over
+    word/meaning remains app-side in IndexedDB.
     IndexedDB does not enforce foreign keys, defaults, or nullability: app code must enforce
     cascade deletes, soft deletes, append-only change_log writes, and timestamp behavior.
   '''
@@ -29,7 +31,10 @@ Table entries {
   deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
 
   indexes {
+    word
     (language, word)
+    meaning
+    (language, meaning)
   }
 }
 
@@ -53,6 +58,10 @@ Table decks {
   created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
   updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
   deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
+
+  indexes {
+    name
+  }
 }
 
 Table deck_entries {
@@ -106,7 +115,7 @@ Table change_log {
   payload jsonb [null, note: 'Optional full snapshot or diff for future sync/export']
 
   indexes {
-    (entity_type, entity_id)
+    (entity_type, entity_id, changed_at)
     changed_at
   }
 }
