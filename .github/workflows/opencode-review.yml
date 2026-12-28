@@ -14,7 +14,8 @@ jobs:
       contents: read
       pull-requests: read
       issues: write
-      id-token: write   # required for the GitHub App token exchange
+      id-token: write
+      workflows: write   # needed so the GitHub App can update the workflow file
     steps:
       - uses: actions/checkout@v6
         with:
