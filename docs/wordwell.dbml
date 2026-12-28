@@ -1,0 +1,128 @@
+Project wordwell {
+  database_type: 'IndexedDB'
+  Note: '''
+    Portable source-of-truth schema for the Wordwell MVP.
+    Every non-lookup table has an app-generated UUIDv7 primary key for lexicographic sorting;
+    languages is the seeded lookup exception keyed by its BCP 47 tag.
+    Timestamps are UTC; mutable tables carry created_at, updated_at, and nullable deleted_at
+    for soft deletes (null means active), while append-only change_log carries changed_at.
+    Join tables use unique composite indexes; re-adding a soft-deleted membership restores
+    the existing row by clearing deleted_at instead of inserting a duplicate.
+    Indexes support exact/prefix lookup and sorting; arbitrary substring search over
+    word/meaning remains app-side in IndexedDB.
+    IndexedDB does not enforce foreign keys, defaults, or nullability: app code must enforce
+    cascade deletes, soft deletes, append-only change_log writes, and timestamp behavior.
+  '''
+}
+
+Table languages {
+  tag varchar(35) [pk, note: 'Canonical BCP 47 tag (RFC 5646): lowercase language, optional Titlecase script, UPPERCASE region; e.g. en-US, es-ES, ja-JP, zh-Hans']
+  name varchar(100) [not null, note: 'English display name, e.g. English (United States)']
+  native_name varchar(100) [not null, note: 'Native display name, e.g. Español (España)']
+}
+
+Table entries {
+  id uuid [pk, note: 'UUIDv7 generated client-side for lexicographic sorting']
+  word varchar(256) [not null, note: 'For Mandarin entries, stores the hanzi']
+  meaning text [not null, note: 'Primary definition/meaning; text avoids a 256-character limit']
+  language varchar(35) [not null, default: 'en-US', note: 'BCP 47 language tag referencing languages.tag']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
+
+  indexes {
+    word
+    (language, word)
+    meaning
+    (language, meaning)
+  }
+}
+
+Table mandarin_details {
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  entry_id uuid [not null, unique, note: 'One-to-one extension referencing entries.id']
+  pinyin varchar(256) [not null, note: 'Tone-marked pinyin; toneless search value is derived by the app']
+  writing text [null, note: 'Optional external URL or inline SVG/string for stroke writing']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
+
+  indexes {
+    pinyin
+  }
+}
+
+Table decks {
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  name varchar(100) [not null, note: 'Deck name, e.g. HSK 1 or Kitchen vocabulary']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
+
+  indexes {
+    name
+  }
+}
+
+Table deck_entries {
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  deck_id uuid [not null, note: 'Deck membership parent']
+  entry_id uuid [not null, note: 'Entry in the deck']
+  position integer [not null, note: 'Manual sort order within the deck; lower values sort first; app maintains on insert/reorder']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when membership is removed; null when active']
+
+  indexes {
+    (deck_id, position)
+    (deck_id, entry_id) [unique]
+    entry_id
+  }
+}
+
+Table tags {
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  name varchar(64) [not null, note: 'Tag label, e.g. food, verb, hard']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
+
+  indexes {
+    name [unique]
+  }
+}
+
+Table entry_tags {
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  entry_id uuid [not null, note: 'Tagged entry']
+  tag_id uuid [not null, note: 'Applied tag']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when tag assignment is removed; null when active']
+
+  indexes {
+    (entry_id, tag_id) [unique]
+    tag_id
+  }
+}
+
+Table change_log {
+  id uuid [pk, note: 'UUIDv7 generated client-side']
+  entity_type varchar(32) [not null, note: 'entries, mandarin_details, decks, deck_entries, tags, or entry_tags']
+  entity_id uuid [not null, note: 'UUID of the affected entity']
+  operation varchar(16) [not null, note: 'create, update, or delete']
+  changed_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  payload jsonb [null, note: 'Optional full snapshot or diff for future sync/export']
+
+  indexes {
+    (entity_type, entity_id, changed_at)
+    changed_at
+  }
+}
+
+Ref: entries.language > languages.tag [delete: restrict, update: cascade]
+Ref: entries.id - mandarin_details.entry_id [delete: cascade]
+Ref: deck_entries.deck_id > decks.id [delete: cascade]
+Ref: deck_entries.entry_id > entries.id [delete: cascade]
+Ref: entry_tags.entry_id > entries.id [delete: cascade]
+Ref: entry_tags.tag_id > tags.id [delete: cascade]
