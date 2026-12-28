@@ -23,6 +23,5 @@ jobs:
       - uses: anomalyco/opencode/github@77fc88c8ade8e5a620ebbe1197f3a572d29ae91a  # github-v1.2.19 fixes "github run" support
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          VERSION: "1.19.6"   # pins OpenCode CLI version to 1.19.6
         with:
           model: openrouter/openrouter/free
