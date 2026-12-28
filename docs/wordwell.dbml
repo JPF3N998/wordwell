@@ -59,11 +59,13 @@ Table deck_entries {
   id uuid [pk, note: 'UUIDv7 generated client-side']
   deck_id uuid [not null, note: 'Deck membership parent']
   entry_id uuid [not null, note: 'Entry in the deck']
+  position integer [not null, note: 'Manual sort order within the deck; lower values sort first; app maintains on insert/reorder']
   created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
   updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
   deleted_at timestamptz [null, note: 'UTC timestamp when membership is removed; null when active']
 
   indexes {
+    (deck_id, position)
     (deck_id, entry_id) [unique]
     entry_id
   }
