@@ -2,9 +2,12 @@ Project wordwell {
   database_type: 'IndexedDB'
   Note: '''
     Portable source-of-truth schema for the Wordwell MVP.
-    IDs are app-generated UUIDv7 values for lexicographic sorting; timestamps are UTC.
-    IndexedDB does not enforce foreign keys, defaults, or nullability: app code must
-    enforce cascade deletes, append-only change_log writes, and timestamp behavior.
+    Every non-lookup table has an app-generated UUIDv7 primary key for lexicographic sorting;
+    languages is the seeded lookup exception keyed by its BCP 47 tag.
+    Timestamps are UTC; mutable tables carry created_at and updated_at, while append-only
+    change_log carries changed_at. IndexedDB does not enforce foreign keys, defaults, or
+    nullability: app code must enforce cascade deletes, append-only change_log writes,
+    and timestamp behavior.
   '''
 }
 
@@ -32,6 +35,8 @@ Table mandarin_details {
   entry_id uuid [not null, unique, note: 'One-to-one extension referencing entries.id']
   pinyin varchar(256) [not null, note: 'Tone-marked pinyin; toneless search value is derived by the app']
   writing text [null, note: 'Optional external URL or inline SVG/string for stroke writing']
+  created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
+  updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
 
   indexes {
     pinyin
