@@ -4,10 +4,10 @@ Project wordwell {
     Portable source-of-truth schema for the Wordwell MVP.
     Every non-lookup table has an app-generated UUIDv7 primary key for lexicographic sorting;
     languages is the seeded lookup exception keyed by its BCP 47 tag.
-    Timestamps are UTC; mutable tables carry created_at and updated_at, while append-only
-    change_log carries changed_at. IndexedDB does not enforce foreign keys, defaults, or
-    nullability: app code must enforce cascade deletes, append-only change_log writes,
-    and timestamp behavior.
+    Timestamps are UTC; mutable tables carry created_at, updated_at, and nullable deleted_at
+    for soft deletes (null means active), while append-only change_log carries changed_at.
+    IndexedDB does not enforce foreign keys, defaults, or nullability: app code must enforce
+    cascade deletes, soft deletes, append-only change_log writes, and timestamp behavior.
   '''
 }
 
@@ -24,6 +24,7 @@ Table entries {
   language varchar(35) [not null, default: 'en-US', note: 'BCP 47 language tag referencing languages.tag']
   created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
   updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
 
   indexes {
     (language, word)
@@ -37,6 +38,7 @@ Table mandarin_details {
   writing text [null, note: 'Optional external URL or inline SVG/string for stroke writing']
   created_at timestamptz [not null, note: 'UTC timestamp; set on insert']
   updated_at timestamptz [not null, note: 'UTC timestamp; set on insert and update']
+  deleted_at timestamptz [null, note: 'UTC timestamp when soft-deleted; null when active']
 
   indexes {
     pinyin
